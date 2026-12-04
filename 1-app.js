@@ -1944,7 +1944,7 @@ registry['dna-to-protein'] = {
         { s: 0, t: 'גרעין', x: 40, y: 22, tg: function () { return [62, 48]; }, skip: [2, 4] },
         { s: 0, t: 'DNA', x: 40, y: 150, tg: function () { return [70, 105]; }, until: 1 },
         { s: 1, t: 'RNA', x: 305, y: 70, tg: function () { return [st.mx, st.my - 8]; }, until: 2 },
-        { s: 1, t: 'ציטופלסמה', x: 282, y: 28, tg: null },
+        { s: 1, t: 'ציטופלסמה', x: 282, y: 28, tg: null, skip: [2, 4] },
         { s: 2, t: 'ריבוזום', x: 306, y: 232, tg: function () { return [282, 212 + st.dy]; }, until: 4 },
         { s: 2, t: 'חומצות אמינו', x: 105, y: 215, tg: function () { return [238, 233]; }, until: 3 },
         { s: 3, t: 'חלבון', x: 130, y: 215, tg: function () { return [238, 233]; }, until: 4 },
