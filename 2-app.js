@@ -2036,8 +2036,8 @@ registry['dna-to-protein'] = {
       function chip(p, cx, cy, he, en, col, w) {
         w = w || 112;
         el('rect', { x: cx - w / 2, y: cy - 20, width: w, height: 42, rx: 10, fill: '#fff', stroke: col, 'stroke-width': 1.8 }, p);
-        h.text(p, cx, cy - 2, he, { size: 16, fill: col });
-        h.text(p, cx, cy + 16, en, { size: 13.5, fill: col, dir: 'ltr' });
+        h.text(p, cx, en ? cy - 2 : cy + 7, he, { size: 16, fill: col });
+        if (en) h.text(p, cx, cy + 16, en, { size: 13.5, fill: col, dir: 'ltr' });
       }
       function figure(g, opts) {
         var gB = el('g', { fill: SK, stroke: SK_S, 'stroke-width': 1.5 }, g);
@@ -2094,9 +2094,9 @@ registry['dna-to-protein'] = {
         chip(g, 290, 98, 'פוסטריורי', 'POSTERIOR', ORG_D); arrow(ga, 202, 150, 336, 150, ORG_D);
       }, 0, 0);
       ov(function (g, ga) { // superficial
-        chip(g, 298, 60, 'עור', 'Skin', '#7c4a1d'); h.leader(g, 270, 80, 205, 108);
-        chip(g, 298, 170, 'שרירי הפנים', 'Facial muscles', '#7f1d28'); h.leader(g, 242, 170, 190, 170);
-        chip(g, 298, 280, 'עצמות הפנים', 'Facial bones', '#5b5240'); h.leader(g, 250, 266, 136, 184);
+        chip(g, 298, 60, 'עור', '', '#7c4a1d'); h.leader(g, 270, 80, 205, 108);
+        chip(g, 298, 170, 'שרירי הפנים', '', '#7f1d28'); h.leader(g, 242, 170, 190, 170);
+        chip(g, 298, 280, 'עצמות הפנים', '', '#5b5240'); h.leader(g, 250, 266, 136, 184);
       }, 0, 0);
       ov(function (g, ga) { // contralateral / ipsilateral
         el('rect', { x: 216, y: 86, width: 20, height: 112, rx: 10, fill: BLUE, 'fill-opacity': 0.55, stroke: BLUE_D, 'stroke-width': 2 }, g);
