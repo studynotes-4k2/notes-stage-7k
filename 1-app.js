@@ -2112,8 +2112,8 @@ registry['dna-to-protein'] = {
         el('rect', { x: 216, y: 86, width: 20, height: 112, rx: 10, fill: BLUE, 'fill-opacity': 0.55, stroke: BLUE_D, 'stroke-width': 2 }, g);
         el('rect', { x: 182, y: 188, width: 26, height: 124, rx: 11, fill: BLUE, 'fill-opacity': 0.55, stroke: BLUE_D, 'stroke-width': 2 }, g);
         el('rect', { x: 124, y: 86, width: 20, height: 112, rx: 10, fill: ORG, 'fill-opacity': 0.55, stroke: ORG_D, 'stroke-width': 2 }, g);
-        chip(g, 294, 36, 'איפיסילטרלי', 'IPSILATERAL', BLUE_D, 128); h.leader(g, 262, 58, 238, 96); h.leader(g, 300, 58, 210, 262);
-        chip(g, 66, 36, 'קונטראלטרלי', 'CONTRALATERAL', ORG_D, 128); h.leader(g, 100, 58, 128, 96);
+        chip(g, 288, 36, 'איפיסילטרלי', 'IPSILATERAL', BLUE_D, 140); h.leader(g, 262, 58, 238, 96); h.leader(g, 300, 58, 210, 262);
+        chip(g, 72, 36, 'קונטראלטרלי', 'CONTRALATERAL', ORG_D, 140); h.leader(g, 100, 58, 128, 96);
       }, 0, 0);
       st.f = 1; st.pf = 0; st.sc = 0; st.lm = 1;
       for (var i = 0; i < 6; i++) st['s' + i] = 0;
