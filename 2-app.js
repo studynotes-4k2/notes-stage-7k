@@ -1306,9 +1306,9 @@ try {
 
 
 }).call(__h);var G=__h.window&&__h.window.gsap||__h.gsap;if(G&&!window.gsap)window.gsap=G;})();
-/* Sarcomere sliding-filament animation. GSAP-driven SVG. Content source: course slides
-   "Microscopic structure of muscle" and "Muscle physiology" (sliding theory). Registers
-   window.StudyAnimations['sarcomere-gsap'] = { title, mount(container) -> { destroy() } } */
+/* Sarcomere sliding-filament animation (phone-first). GSAP-driven SVG.
+   Content source: course slides "Microscopic structure of muscle" and "Muscle physiology" (sliding theory).
+   Registers window.StudyAnimations['sarcomere-gsap'] = { title, mount(container) -> api } */
 (function (global) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
@@ -1316,7 +1316,7 @@ try {
   var C = {
     actin: '#c2416c', actinD: '#8f2a4f', myosin: '#2e8b57', myosinD: '#1d6a3e',
     z: '#4a4238', sr: '#e5d8f5', srS: '#7c3aed', ca: '#7c3aed', atp: '#e0a100',
-    trop: '#3b2f4a', bg: '#fbf8f2', ink: '#3b342c', soft: '#7a6f62'
+    trop: '#3b2f4a', bg: '#fbf8f2', ink: '#3b342c', soft: '#5f554a'
   };
   var STEPS = [
     'סרקומר: בין שני דיסקי Z. פילמנט דק: אקטין (Actin). פילמנט עבה: מיוזין (Myosin).',
@@ -1341,54 +1341,65 @@ try {
 
   function mount(container) {
     var gsap = global.gsap;
-    var root = html('div', 'direction:rtl;text-align:right;font-family:inherit;color:' + C.ink, null, container);
-    var svg = el('svg', { viewBox: '0 0 320 224', role: 'img', 'aria-label': 'סרקומר ותיאוריית ההחלקה' }, root);
-    svg.style.cssText = 'width:100%;height:auto;display:block;background:' + C.bg + ';border-radius:12px';
+    var root = html('div', 'direction:rtl;text-align:right;font-family:inherit;color:' + C.ink + ';max-width:440px;margin:0 auto', null, container);
 
-    // geometry
-    var ROWS_THICK = [62, 112, 162];
-    var ROWS_THIN = [37, 87, 137, 187];
-    var Z0L = 30, Z0R = 290, SHIFT_MAX = 28.4;
-    var THICK_X0 = 96, THICK_X1 = 224, CENTER = 160;
-    var THIN_LEN = 100;
-    var HEAD_LEN = 19, HEAD_BASE = 7;
-    var PHI_FREE = -55, PHI_BIND = -22, PHI_END = 22; // degrees, + = toward centre
+    // caption first, so the step text is always on screen with the stage
+    var count = html('div', 'font-size:14px;font-weight:700;color:' + C.soft + ';margin:2px 2px 2px', 'שלב 1 מתוך 5', root);
+    var cap = html('div', 'min-height:5.2em;margin:0 2px 8px;font-size:16px;font-weight:700;line-height:1.55;color:' + C.ink, STEPS[0], root);
 
-    // SR bars (top and bottom)
-    el('rect', { x: 14, y: 4, width: 292, height: 12, rx: 6, fill: C.sr, stroke: C.srS, 'stroke-width': 1 }, svg);
-    el('rect', { x: 14, y: 208, width: 292, height: 12, rx: 6, fill: C.sr, stroke: C.srS, 'stroke-width': 1 }, svg);
+    var W = 360, H = 372;
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'סרקומר ותיאוריית ההחלקה' }, root);
+    svg.style.cssText = 'width:100%;height:auto;aspect-ratio:' + W + '/' + H + ';display:block;background:' + C.bg + ';border-radius:12px';
+
+    var THICK = [125, 175, 225], THIN = [100, 150, 200, 250];
+    var ZL = 24, ZR = 336, THIN_LEN = 120, SHIFT_MAX = 30, STROKE = 15, HX = 7.5;
+    var T0 = 110, T1 = 250;
+    var FS = 14;
+
+    function label(x, y, text, parent) {
+      var t = el('text', { x: x, y: y, 'text-anchor': 'middle', direction: 'rtl', 'font-size': FS, 'font-weight': 700, fill: C.ink }, parent || svg);
+      t.textContent = text; return t;
+    }
+    function leader(x1, y1, x2, y2, parent) {
+      var g = parent || svg;
+      el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: x2, cy: y2, r: 2.6, fill: C.ink }, g);
+    }
+
+    // SR bars
+    el('rect', { x: 14, y: 30, width: 332, height: 22, rx: 11, fill: C.sr, stroke: C.srS, 'stroke-width': 1.2 }, svg);
+    el('rect', { x: 14, y: 290, width: 332, height: 22, rx: 11, fill: C.sr, stroke: C.srS, 'stroke-width': 1.2 }, svg);
+    label(180, 46, 'רטיקולום סרקופלזמי (SR)');
 
     // thick filaments
-    var gThick = el('g', {}, svg);
-    ROWS_THICK.forEach(function (y) {
-      el('rect', { x: THICK_X0, y: y - 7, width: THICK_X1 - THICK_X0, height: 14, rx: 7, fill: C.myosin, stroke: C.myosinD, 'stroke-width': 1 }, gThick);
+    THICK.forEach(function (y) {
+      el('rect', { x: T0, y: y - 7, width: T1 - T0, height: 14, rx: 7, fill: C.myosin, stroke: C.myosinD, 'stroke-width': 1.2 }, svg);
     });
 
-    // thin filaments (left group moves right, right group moves left)
-    var gThinL = el('g', {}, svg), gThinR = el('g', {}, svg);
-    ROWS_THIN.forEach(function (y) {
-      el('rect', { x: Z0L, y: y - 3, width: THIN_LEN, height: 6, rx: 3, fill: C.actin, stroke: C.actinD, 'stroke-width': .8 }, gThinL);
-      el('rect', { x: Z0R - THIN_LEN, y: y - 3, width: THIN_LEN, height: 6, rx: 3, fill: C.actin, stroke: C.actinD, 'stroke-width': .8 }, gThinR);
+    // thin filaments (attached to Z discs); left group moves right, right group left
+    var gL = el('g', {}, svg), gR = el('g', {}, svg);
+    THIN.forEach(function (y) {
+      el('rect', { x: ZL, y: y - 3.5, width: THIN_LEN, height: 7, rx: 3.5, fill: C.actin, stroke: C.actinD, 'stroke-width': 1 }, gL);
+      el('rect', { x: ZR - THIN_LEN, y: y - 3.5, width: THIN_LEN, height: 7, rx: 3.5, fill: C.actin, stroke: C.actinD, 'stroke-width': 1 }, gR);
       for (var i = 0; i < 4; i++) {
-        el('circle', { cx: Z0L + 14 + i * 24, cy: y, r: 2.4, fill: C.trop }, gThinL);
-        el('circle', { cx: Z0R - 14 - i * 24, cy: y, r: 2.4, fill: C.trop }, gThinR);
+        el('circle', { cx: ZL + 24 + i * 26, cy: y, r: 2.6, fill: C.trop }, gL);
+        el('circle', { cx: ZR - 24 - i * 26, cy: y, r: 2.6, fill: C.trop }, gR);
       }
     });
+    // Z discs
+    var zl = el('rect', { x: ZL - 5, y: 80, width: 10, height: 190, rx: 2, fill: C.z }, gL);
+    var zr = el('rect', { x: ZR - 5, y: 80, width: 10, height: 190, rx: 2, fill: C.z }, gR);
 
-    // Z disks
-    var zL = el('rect', { x: Z0L - 4, y: 22, width: 8, height: 180, rx: 2, fill: C.z }, svg);
-    var zR = el('rect', { x: Z0R - 4, y: 22, width: 8, height: 180, rx: 2, fill: C.z }, svg);
-
-    // myosin heads
+    // myosin heads (drawn above thin filaments)
     var heads = [];
-    var gHeads = el('g', {}, svg);
-    ROWS_THICK.forEach(function (y) {
-      [[112, 1], [136, 1], [184, -1], [208, -1]].forEach(function (p) {
+    var gH = el('g', {}, svg);
+    THICK.forEach(function (y) {
+      [[118, 1], [138, 1], [242, -1], [222, -1]].forEach(function (p) {
         [-1, 1].forEach(function (up) {
-          var ln = el('line', { stroke: C.myosinD, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, gHeads);
-          var tip = el('circle', { r: 4.2, fill: C.myosin, stroke: C.myosinD, 'stroke-width': 1.2 }, gHeads);
-          var tok = el('circle', { r: 2.3, fill: C.atp, stroke: '#9a6d00', 'stroke-width': .6 }, gHeads);
-          heads.push({ x: p[0], y: y, side: p[1], up: up, ln: ln, tip: tip, tok: tok });
+          var ln = el('line', { stroke: C.myosinD, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, gH);
+          var tip = el('circle', { r: 4.8, fill: C.myosin, stroke: C.myosinD, 'stroke-width': 1.4 }, gH);
+          var tok = el('circle', { r: 2.7, fill: C.atp, stroke: '#9a6d00', 'stroke-width': .7 }, gH);
+          heads.push({ x: p[0], y: y, dir: p[1], up: up, ln: ln, tip: tip, tok: tok });
         });
       });
     });
@@ -1396,40 +1407,50 @@ try {
     // calcium ions
     var cas = [];
     var gCa = el('g', {}, svg);
-    for (var ci = 0; ci < 14; ci++) {
-      var cx = 40 + ci * 20.5;
-      var top = ci % 2 === 0;
-      var node = el('circle', { r: 3.2, fill: C.ca, opacity: 0 }, gCa);
-      var tr = ROWS_THIN[top ? 0 : 3];
-      cas.push({ x: cx + (top ? 0 : 6), y0: top ? 10 : 214, y1: top ? tr - 8 : tr + 8, node: node });
-    }
+    var CAX = [40, 62, 84, 128, 150, 172, 198, 230, 252, 274, 296, 318];
+    CAX.forEach(function (cx, i) {
+      var top = i % 2 === 0;
+      var node = el('circle', { r: 3.6, fill: C.ca, opacity: 0 }, gCa);
+      cas.push({ x: cx, y0: top ? 52 : 290, y1: top ? THIN[0] - 9 : THIN[3] + 9, node: node });
+    });
 
-    // chip for ATP -> ADP + Pi
+    // labels with leader lines (top row)
+    var gLab = el('g', {}, svg);
+    label(30, 18, 'דיסק Z', gLab); var zlead = [];
+    function zleader(x1, x2) {
+      var l = el('line', { x1: x1, y1: 24, x2: x2, y2: 84, stroke: C.ink, 'stroke-width': 1.3 }, gLab);
+      var d = el('circle', { cx: x2, cy: 84, r: 2.6, fill: C.ink }, gLab);
+      zlead.push({ l: l, d: d, x0: x2 });
+    }
+    zleader(30, 24);
+    label(330, 18, 'דיסק Z', gLab); zleader(330, 336); zlead[1].dir = -1; zlead[0].dir = 1;
+    label(105, 18, 'אקטין (Actin)', gLab); leader(105, 24, 105, 97, gLab);
+    label(205, 18, 'מיוזין (Myosin)', gLab); leader(205, 24, 205, 118, gLab);
+    // bottom row
+    label(95, 334, 'טרופונין (troponin)', gLab); leader(74, 320, 74, 252, gLab);
+    var caLab = el('g', { opacity: 0 }, svg);
+    label(230, 334, 'סידן', caLab); leader(230, 320, 230, 262, caLab);
+
+    // ATP chip
     var chip = el('g', { opacity: 0 }, svg);
-    el('rect', { x: 112, y: 97, width: 96, height: 30, rx: 8, fill: '#fff7de', stroke: C.atp, 'stroke-width': 1.2 }, chip);
-    var chipT = el('text', { x: 160, y: 117, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#7a5200' }, chip);
+    el('rect', { x: 120, y: 340, width: 120, height: 26, rx: 8, fill: '#fff7de', stroke: C.atp, 'stroke-width': 1.4 }, chip);
+    var chipT = el('text', { x: 180, y: 358, 'text-anchor': 'middle', 'font-size': FS, 'font-weight': 800, fill: '#6b4a00' }, chip);
     chipT.textContent = 'ATP \u2192 ADP + Pi';
 
-    // state tweened by GSAP
-    var st = { ca: 0, phi: PHI_FREE, shift: 0, atp: 1, chip: 0, bound: 0 };
+    var st = { ca: 0, sh: 0, hx: -HX, lift: 1, atp: 0, chip: 0 };
     function render() {
-      var sh = st.shift;
-      gThinL.setAttribute('transform', 'translate(' + sh + ',0)');
-      gThinR.setAttribute('transform', 'translate(' + (-sh) + ',0)');
-      zL.setAttribute('x', Z0L - 4 + sh);
-      zR.setAttribute('x', Z0R - 4 - sh);
+      var sh = st.sh;
+      gL.setAttribute('transform', 'translate(' + sh + ',0)');
+      gR.setAttribute('transform', 'translate(' + (-sh) + ',0)');
       heads.forEach(function (h) {
-        var phi = st.phi * Math.PI / 180;
-        var dir = h.side;                          // +1: left half (centre is to the right)
-        var dx = Math.sin(phi) * HEAD_LEN * dir;   // toward-centre lean
-        var dy = Math.cos(phi) * HEAD_LEN * h.up;
-        var bx = h.x, by = h.y + h.up * HEAD_BASE;
-        var tx = bx + dx, ty = by + dy;
+        var bx = h.x, by = h.y + h.up * 7;
+        var tx = bx + h.dir * st.hx;
+        var ty = h.y + h.up * (19.5 - 7 * st.lift);
         h.ln.setAttribute('x1', bx); h.ln.setAttribute('y1', by);
         h.ln.setAttribute('x2', tx); h.ln.setAttribute('y2', ty);
         h.tip.setAttribute('cx', tx); h.tip.setAttribute('cy', ty);
-        h.tip.setAttribute('fill', st.bound > .5 ? '#1f7a47' : C.myosin);
-        h.tok.setAttribute('cx', tx + 3.2 * dir); h.tok.setAttribute('cy', ty - h.up * 3.4);
+        h.tip.setAttribute('fill', st.lift < .5 ? '#1f7a47' : C.myosin);
+        h.tok.setAttribute('cx', tx + h.dir * 4.2); h.tok.setAttribute('cy', ty - h.up * 4.2);
         h.tok.setAttribute('opacity', st.atp);
       });
       cas.forEach(function (c) {
@@ -1438,130 +1459,92 @@ try {
         c.node.setAttribute('cy', c.y0 + (c.y1 - c.y0) * t);
         c.node.setAttribute('opacity', t > 0 ? Math.min(1, t * 3) : 0);
       });
+      caLab.setAttribute('opacity', Math.max(0, Math.min(1, (st.ca - .6) * 2.5)));
       chip.setAttribute('opacity', st.chip);
+      zlead.forEach(function (z) { var x = z.x0 + z.dir * sh; z.l.setAttribute('x2', x); z.d.setAttribute('cx', x); });
     }
     render();
 
-    // legend (HTML, RTL)
-    var legend = html('div', 'display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 4px;font-size:.82em;color:' + C.soft, null, root);
-    function leg(color, text, round) {
-      var w = html('span', 'display:inline-flex;align-items:center;gap:5px', null, legend);
-      html('span', 'width:12px;height:' + (round ? '12px' : '7px') + ';border-radius:' + (round ? '50%' : '4px') + ';background:' + color + ';display:inline-block', null, w);
-      html('span', null, text, w);
-    }
-    leg(C.actin, 'פילמנט דק: אקטין (Actin)');
-    leg(C.myosin, 'פילמנט עבה: מיוזין (Myosin)');
-    leg(C.z, 'דיסק Z');
-    leg(C.trop, 'טרופונין (troponin)', true);
-    leg(C.sr, 'רטיקולום סרקופלזמי (SR)');
-    leg(C.ca, 'סידן', true);
-    leg(C.atp, 'ATP', true);
-
-    // caption + controls
-    var cap = html('div', 'min-height:3.2em;margin:6px 2px;font-weight:700;line-height:1.5', STEPS[0], root);
-    var bar = html('div', 'height:5px;background:#e8e0d3;border-radius:3px;overflow:hidden;margin:4px 2px 8px', null, root);
-    var barF = html('div', 'height:100%;width:20%;background:' + C.myosin, null, bar);
-    var ctl = html('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap', null, root);
-    var btnCss = 'font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid ' + C.myosinD + ';background:#fff;color:' + C.myosinD + ';cursor:pointer;min-height:40px';
+    // controls
+    var scrub = html('input', 'width:100%;margin:10px 0 2px;height:32px;accent-color:' + C.myosin + ';direction:rtl', null, root);
+    scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0; scrub.setAttribute('aria-label', 'ציר זמן');
+    var ctl = html('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px', null, root);
+    var btnCss = 'font:inherit;font-size:16px;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid ' + C.myosinD + ';background:#fff;color:' + C.myosinD + ';cursor:pointer;min-height:44px;min-width:44px';
     var bPrev = html('button', btnCss, 'הקודם', ctl); bPrev.type = 'button';
-    var bPlay = html('button', btnCss + ';background:' + C.myosin + ';color:#fff', '▶ נגן', ctl); bPlay.type = 'button';
+    var bPlay = html('button', btnCss + ';background:' + C.myosin + ';color:#fff;border-color:' + C.myosinD, '▶ נגן', ctl); bPlay.type = 'button';
     var bNext = html('button', btnCss, 'הבא', ctl); bNext.type = 'button';
-    var count = html('span', 'margin-inline-start:auto;font-size:.85em;color:' + C.soft, 'שלב 1 מתוך 5', ctl);
+    var bSpeed = html('button', btnCss + ';margin-inline-start:auto', '1×', ctl); bSpeed.type = 'button'; bSpeed.setAttribute('aria-label', 'מהירות');
 
     if (!gsap) { cap.textContent = STEPS.join(' '); return { destroy: function () { root.remove(); } }; }
 
     var reduce = false;
     try { reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
     var k = reduce ? 0.001 : 1;
-    var cur = 0;
+    var E = [1, 2.2, 4.6, 7.0, 12.4];       // end time of each step
+    var S = [0, 1, 2.2, 4.6, 7.0];          // start time of each step
+    var speed = 1, cur = 0, tw = null;
 
-    var tl = gsap.timeline({ paused: true, onUpdate: render, defaults: { ease: 'power2.inOut' } });
-    // step 0: structure only (heads at rest, ATP hidden, no Ca)
-    st.atp = 0;
-    tl.addLabel('s0', 0);
-    tl.to(st, { atp: 0, duration: 0.01 * k }, 0);
-    // step 1: rest, ATP bound to myosin, not bound to actin
-    tl.addLabel('s1');
-    tl.to(st, { atp: 1, duration: 0.8 * k }, 's1');
-    tl.addLabel('s1e', '>');
-    // step 2: stimulus, calcium released from SR toward thin filaments
-    tl.addLabel('s2', '+=0.5');
-    tl.to(st, { ca: 1, duration: 1.8 * k, ease: 'power1.inOut' }, 's2');
-    tl.addLabel('s2e', '>');
-    // step 3: heads bind (cocked), ATP is broken down
-    tl.addLabel('s3', '+=0.4');
-    tl.to(st, { phi: PHI_BIND, bound: 1, duration: 1.0 * k }, 's3');
-    tl.to(st, { chip: 1, duration: 0.4 * k }, 's3+=0.3');
-    tl.to(st, { atp: 0, duration: 0.6 * k }, 's3+=1.1');
-    tl.to(st, { chip: 0, duration: 0.4 * k }, 's3+=1.5');
-    tl.addLabel('s3e', '>');
-    // step 4: power strokes move actin, muscle shortens (two cycles)
-    tl.addLabel('s4', '+=0.4');
-    tl.to(st, { phi: PHI_END, shift: SHIFT_MAX / 2, duration: 1.3 * k, ease: 'power1.inOut' }, 's4');
-    tl.to(st, { atp: 1, bound: 0, phi: PHI_FREE, duration: 0.7 * k }, '>+0.1');
-    tl.to(st, { phi: PHI_BIND, bound: 1, atp: 0, duration: 0.7 * k }, '>+0.1');
-    tl.to(st, { phi: PHI_END, shift: SHIFT_MAX, duration: 1.3 * k, ease: 'power1.inOut' }, '>+0.1');
-    tl.addLabel('s4e', '>');
-
-    var labels = ['s0', 's1', 's2', 's3', 's4'];
-    var ends = ['s0', 's1e', 's2e', 's3e', 's4e'];
-    function labelTime(l) { return tl.labels[l]; }
-    function setStepUI(i) {
-      cur = i;
-      cap.textContent = STEPS[i];
-      count.textContent = 'שלב ' + (i + 1) + ' מתוך 5';
-      barF.style.width = ((i + 1) / 5 * 100) + '%';
+    var tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+    function ft(p, from, to, at, dur, ease) {
+      var f = {}, t = { duration: dur * k, ease: ease || 'power2.inOut', immediateRender: false };
+      f[p] = from; t[p] = to;
+      tl.fromTo(st, f, t, at * k);
     }
-    function playing() { return !tl.paused() && tl.progress() < 1; }
-    function setPlayLabel() { bPlay.textContent = playing() ? '⏸ עצור' : (cur === 4 && tl.progress() >= 1 ? '↻ שוב' : '▶ נגן'); }
+    tl.to({}, { duration: E[4] * k }, 0);
+    // step 2: ATP bound to myosin
+    ft('atp', 0, 1, 1.0, 0.8);
+    // step 3: stimulus, calcium from SR towards the thin filaments
+    ft('ca', 0, 1, 2.2, 2.0, 'power1.inOut');
+    // step 4: heads attach to actin, ATP is broken down
+    ft('lift', 1, 0, 4.6, 1.0);
+    ft('chip', 0, 1, 5.0, 0.4);
+    ft('atp', 1, 0, 5.8, 0.6);
+    ft('chip', 1, 0, 6.5, 0.4);
+    // step 5: power strokes, two cycles, thin filaments slide toward the centre
+    tl.fromTo(st, { sh: 0, hx: -HX }, { sh: STROKE, hx: HX, duration: 1.4 * k, ease: 'power1.inOut', immediateRender: false }, 7.0 * k);
+    ft('lift', 0, 1, 8.6, 0.6); ft('atp', 0, 1, 8.6, 0.6);
+    ft('hx', HX, -HX, 9.2, 0.6);
+    ft('lift', 1, 0, 9.8, 0.6); ft('atp', 1, 0, 9.8, 0.6);
+    tl.fromTo(st, { sh: STROKE, hx: -HX }, { sh: SHIFT_MAX, hx: HX, duration: 1.4 * k, ease: 'power1.inOut', immediateRender: false }, 10.6 * k);
 
-    var tw = null;
-    function goTo(i, andPlay) {
-      if (tw) tw.kill();
-      tl.pause();
-      var target = labelTime(labels[i]);
-      setStepUI(i);
-      var startT = tl.time();
-      // jump quickly to the state at the start of step i, then play the step if requested
-      var prevEnd = i === 0 ? 0 : labelTime(ends[i - 1]);
-      tw = gsap.to(tl, { time: andPlay ? Math.max(prevEnd, 0) : labelTime(ends[i]), duration: Math.min(0.6, Math.abs((andPlay ? prevEnd : labelTime(ends[i])) - startT) * 0.3 + 0.05) * k + 0.001, ease: 'power1.inOut', onUpdate: render,
-        onComplete: function () { if (andPlay) { playFrom(i); } else { setPlayLabel(); } } });
+    function stepAt(t) { var i = 0; for (var j = 0; j < 5; j++) if (j === 0 || t > S[j] * k + 0.002) i = j; return i; }
+    function playing() { return !tl.paused() && tl.time() < tl.duration() - 0.001; }
+    function setUI() {
+      var i = stepAt(tl.time());
+      if (i !== cur || !cap.textContent) { cur = i; cap.textContent = STEPS[i]; count.textContent = 'שלב ' + (i + 1) + ' מתוך 5'; }
+      scrub.value = Math.round(tl.time() / tl.duration() * 1000);
+      bPlay.textContent = playing() ? '⏸ עצור' : (tl.time() >= tl.duration() - 0.001 ? '↻ שוב' : '▶ נגן');
     }
-    function playFrom(i) {
-      stopAt = labelTime(ends[i]);
-      tl.play();
-      setPlayLabel();
+    tl.eventCallback('onUpdate', function () { render(); setUI(); });
+    tl.eventCallback('onComplete', setUI);
+    function killTw() { if (tw) { tw.kill(); tw = null; } }
+    function glide(t, fast) {
+      killTw(); tl.pause();
+      var dt = Math.abs(t * k - tl.time());
+      tw = gsap.to(tl, { time: t * k, duration: (fast ? Math.min(0.7, dt * 0.3 + 0.05) : dt / speed) + 0.001, ease: fast ? 'power2.inOut' : 'none',
+        onUpdate: function () { render(); setUI(); }, onComplete: function () { tw = null; setUI(); } });
+      setUI();
     }
-    var stopAt = Infinity;
-    var auto = false;
-    tl.eventCallback('onUpdate', function () {
-      render();
-      var t = tl.time();
-      // advance step indicator
-      var idx = 0;
-      for (var j = 0; j < labels.length; j++) if (t >= labelTime(labels[j]) - 0.001) idx = j;
-      if (idx !== cur && tl.isActive()) setStepUI(idx);
-      if (!auto && tl.isActive() && t >= stopAt) { tl.pause(); tl.time(stopAt); render(); setPlayLabel(); }
-    });
-    tl.eventCallback('onComplete', function () { setPlayLabel(); });
-
-    bNext.addEventListener('click', function () { auto = false; goTo(Math.min(4, cur + 1), true); });
-    bPrev.addEventListener('click', function () { auto = false; goTo(Math.max(0, cur - 1), false); });
+    bNext.addEventListener('click', function () { var i = Math.min(4, stepAt(tl.time()) + 1); if (tl.time() >= E[4] * k - 0.001) return; glide(E[i], false); });
+    bPrev.addEventListener('click', function () { var i = stepAt(tl.time()); var t = tl.time() > E[i] * k - 0.001 ? i - 1 : i - 1; glide(E[Math.max(0, t)], true); });
     bPlay.addEventListener('click', function () {
-      if (tw) tw.kill();
-      if (playing()) { tl.pause(); setPlayLabel(); return; }
-      if (tl.progress() >= 1) { tl.time(0); st.atp = 0; st.ca = 0; st.phi = PHI_FREE; st.shift = 0; st.bound = 0; render(); setStepUI(0); }
-      auto = true; stopAt = Infinity; tl.play(); setPlayLabel();
+      killTw();
+      if (playing()) { tl.pause(); setUI(); return; }
+      if (tl.time() >= tl.duration() - 0.001) tl.time(0);
+      tl.timeScale(speed); tl.play(); setUI();
     });
-    // initial state: step 1 (structure)
-    tl.time(0); render(); setStepUI(0); setPlayLabel();
+    bSpeed.addEventListener('click', function () {
+      speed = speed === 1 ? 0.5 : 1; bSpeed.textContent = speed === 1 ? '1×' : '0.5×'; tl.timeScale(speed);
+    });
+    scrub.addEventListener('input', function () { killTw(); tl.pause(); tl.time(scrub.value / 1000 * tl.duration()); render(); setUI(); });
 
-    var api = { _tl: tl,
-      destroy: function () { try { if (tw) tw.kill(); tl.kill(); } catch (e) {} root.remove(); },
-      seek: function (i) { auto = false; if (tw) tw.kill(); tl.pause(); tl.time(labelTime(ends[i])); render(); setStepUI(i); setPlayLabel(); },
+    tl.time(0); render(); setUI();
+    return {
+      _tl: tl,
+      destroy: function () { try { killTw(); tl.kill(); } catch (e) {} root.remove(); },
+      seek: function (i) { killTw(); tl.pause(); tl.time(E[i] * k); render(); setUI(); },
       steps: 5
     };
-    return api;
   }
 
   registry['sarcomere-gsap'] = { title: 'תיאוריית ההחלקה: סרקומר', mount: mount };
