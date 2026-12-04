@@ -1104,11 +1104,12 @@ registry['dna-to-protein'] = {
 
     // caption first, so the step text is always on screen with the stage
     var count = html('div', 'font-size:14px;font-weight:700;color:' + C.soft + ';margin:2px 2px 2px', 'שלב 1 מתוך 5', root);
-    var cap = html('div', 'min-height:5.2em;margin:0 2px 8px;font-size:16px;font-weight:700;line-height:1.55;color:' + C.ink, STEPS[0], root);
 
-    var W = 360, H = 372;
+    var W = 360, H = 424;
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'סרקומר ותיאוריית ההחלקה' }, root);
     svg.style.cssText = 'width:100%;height:auto;aspect-ratio:' + W + '/' + H + ';display:block;background:' + C.bg + ';border-radius:12px';
+    var svgRoot = svg; svg = el('g', { transform: 'translate(0 32)' }, svgRoot);
+    var cap = html('div', 'min-height:6.2em;margin:8px 2px 0;font-size:15px;font-weight:400;line-height:1.5;color:' + C.ink, STEPS[0], root);
 
     var THICK = [125, 175, 225], THIN = [100, 150, 200, 250];
     var ZL = 24, ZR = 336, THIN_LEN = 120, SHIFT_MAX = 30, STROKE = 15, HX = 7.5;
@@ -1121,8 +1122,8 @@ registry['dna-to-protein'] = {
     }
     function leader(x1, y1, x2, y2, parent) {
       var g = parent || svg;
-      el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink, 'stroke-width': 1.3 }, g);
-      el('circle', { cx: x2, cy: y2, r: 2.6, fill: C.ink }, g);
+      el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink, 'stroke-width': 2.2 }, g);
+      el('circle', { cx: x2, cy: y2, r: 3.6, fill: C.ink }, g);
     }
 
     // SR bars
@@ -1175,16 +1176,16 @@ registry['dna-to-protein'] = {
 
     // labels with leader lines (top row)
     var gLab = el('g', {}, svg);
-    label(30, 18, 'דיסק Z', gLab); var zlead = [];
+    label(30, -12, 'דיסק Z', gLab); var zlead = [];
     function zleader(x1, x2) {
-      var l = el('line', { x1: x1, y1: 24, x2: x2, y2: 84, stroke: C.ink, 'stroke-width': 1.3 }, gLab);
+      var l = el('line', { x1: x1, y1: -6, x2: x2, y2: 84, stroke: C.ink, 'stroke-width': 1.3 }, gLab);
       var d = el('circle', { cx: x2, cy: 84, r: 2.6, fill: C.ink }, gLab);
       zlead.push({ l: l, d: d, x0: x2 });
     }
     zleader(30, 24);
-    label(330, 18, 'דיסק Z', gLab); zleader(330, 336); zlead[1].dir = -1; zlead[0].dir = 1;
-    label(105, 18, 'אקטין (Actin)', gLab); leader(105, 24, 105, 97, gLab);
-    label(210, 18, 'מיוזין (Myosin)', gLab); leader(210, 24, 210, 118, gLab);
+    label(330, -12, 'דיסק Z', gLab); zleader(330, 336); zlead[1].dir = -1; zlead[0].dir = 1;
+    label(100, 12, 'אקטין (Actin)', gLab); leader(100, 18, 105, 97, gLab);
+    label(245, 12, 'מיוזין (Myosin)', gLab); leader(245, 18, 215, 118, gLab);
     // bottom row
     label(95, 334, 'טרופונין (troponin)', gLab); leader(74, 320, 74, 252, gLab);
     var caLab = el('g', { opacity: 0 }, svg);
@@ -1192,8 +1193,8 @@ registry['dna-to-protein'] = {
 
     // ATP chip
     var chip = el('g', { opacity: 0 }, svg);
-    el('rect', { x: 120, y: 340, width: 120, height: 26, rx: 8, fill: '#fff7de', stroke: C.atp, 'stroke-width': 1.4 }, chip);
-    var chipT = el('text', { x: 180, y: 358, 'text-anchor': 'middle', 'font-size': FS, 'font-weight': 800, fill: '#6b4a00' }, chip);
+    el('rect', { x: 110, y: 352, width: 140, height: 28, rx: 8, fill: '#fff7de', stroke: C.atp, 'stroke-width': 1.4 }, chip);
+    var chipT = el('text', { x: 180, y: 371, 'text-anchor': 'middle', 'font-size': FS, 'font-weight': 800, fill: '#6b4a00' }, chip);
     chipT.textContent = 'ATP \u2192 ADP + Pi';
 
     var st = { ca: 0, sh: 0, hx: -HX, lift: 1, atp: 0, chip: 0 };
@@ -1302,6 +1303,7 @@ registry['dna-to-protein'] = {
       _tl: tl,
       destroy: function () { try { killTw(); tl.kill(); } catch (e) {} root.remove(); },
       seek: function (i) { killTw(); tl.pause(); tl.time(E[i] * k); render(); setUI(); },
+      seekT: function (t) { killTw(); tl.pause(); tl.time(t * k); render(); setUI(); },
       steps: 5
     };
   }
@@ -1334,9 +1336,9 @@ registry['dna-to-protein'] = {
     var gsap = global.gsap;
     var root = html('div', 'direction:rtl;text-align:right;font-family:inherit;color:' + C.ink + ';max-width:440px;margin:0 auto', null, container);
     var count = html('div', 'font-size:14px;font-weight:700;color:' + C.soft + ';margin:2px 2px 2px', '', root);
-    var cap = html('div', 'min-height:' + (cfg.capH || '4em') + ';margin:0 2px 8px;font-size:16px;font-weight:700;line-height:1.55;color:' + C.ink, cfg.steps[0], root);
     var svg = el('svg', { viewBox: '0 0 ' + cfg.W + ' ' + cfg.H, role: 'img', 'aria-label': cfg.aria }, root);
     svg.style.cssText = 'width:100%;height:auto;aspect-ratio:' + cfg.W + '/' + cfg.H + ';display:block;background:' + C.bg + ';border-radius:12px;overflow:hidden';
+    var cap = html('div', 'min-height:' + (cfg.capH || '4em') + ';margin:8px 2px 0;font-size:15px;font-weight:400;line-height:1.5;color:' + C.ink, cfg.steps[0], root);
     var scrub = html('input', 'width:100%;margin:10px 0 2px;height:32px;accent-color:' + C.green + ';direction:rtl', null, root);
     scrub.type = 'range'; scrub.min = 0; scrub.max = 1000; scrub.value = 0; scrub.setAttribute('aria-label', 'ציר זמן');
     var ctl = html('div', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px', null, root);
@@ -1370,8 +1372,8 @@ registry['dna-to-protein'] = {
         t.textContent = str; return t;
       },
       leader: function (parent, x1, y1, x2, y2) {
-        var l = el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink, 'stroke-width': 1.3 }, parent || svg);
-        var d = el('circle', { cx: x2, cy: y2, r: 2.6, fill: C.ink }, parent || svg);
+        var l = el('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink, 'stroke-width': 2.2 }, parent || svg);
+        var d = el('circle', { cx: x2, cy: y2, r: 3.6, fill: C.ink }, parent || svg);
         return { l: l, d: d, set: function (a, b, c, e) { l.setAttribute('x1', a); l.setAttribute('y1', b); l.setAttribute('x2', c); l.setAttribute('y2', e); d.setAttribute('cx', c); d.setAttribute('cy', e); } };
       }
     };
@@ -1432,13 +1434,11 @@ registry['dna-to-protein'] = {
   'use strict';
   var SKIN = '#f2c9a0', SKIN_S = '#a9764b', RED = '#c0262d', INK = '#3b342c';
   global.GSP.define('move-flexion-extension', 'כפיפה ופשיטה', {
-    W: 360, H: 300, aria: 'כפיפה ופשיטה', capH: '2.2em',
+    W: 360, H: 312, aria: 'כפיפה ופשיטה', capH: '2.2em',
     steps: ['כפיפה - Flexion', 'פשיטה, יישור - Extension'],
     build: function (svg, h) {
       var el = h.el, st = h.st;
       var EX = 150, EY = 140, R = 72, MAXA = 140;
-      // body hint (torso), far left, no labels
-      el('rect', { x: 40, y: 16, width: 78, height: 230, rx: 34, fill: '#eadfce', stroke: '#cdbca3', 'stroke-width': 1.2 }, svg);
       // upper arm (fixed)
       el('path', { d: 'M ' + (EX - 12) + ' 10 L ' + (EX - 13) + ' ' + EY + ' L ' + (EX + 13) + ' ' + EY + ' L ' + (EX + 12) + ' 10 Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg);
       // ghost of the neutral start (forearm hanging straight down)
@@ -1460,13 +1460,13 @@ registry['dna-to-protein'] = {
       el('circle', { cx: EX, cy: EY, r: 12, fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5 }, svg);
       el('circle', { cx: EX, cy: EY, r: 4, fill: INK }, svg);
       // dashed arc with a travelling arrowhead
-      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round' }, svg);
-      var head = el('path', { d: 'M -9 -7 L 7 0 L -9 7 Z', fill: RED }, svg);
+      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round' }, svg);
+      var head = el('path', { d: 'M -14 -11 L 11 0 L -14 11 Z', fill: RED }, svg);
       // label chip + leader (outside the arm sweep)
-      var lead = h.leader(svg, 270, 215, 216, 128);
-      el('rect', { x: 226, y: 214, width: 124, height: 58, rx: 10, fill: '#fff', stroke: RED, 'stroke-width': 1.6 }, svg);
-      var tHe = h.text(svg, 288, 238, 'כפיפה', { size: 17, fill: '#8f1a20' });
-      var tEn = h.text(svg, 288, 262, 'Flexion', { size: 15, fill: '#8f1a20', dir: 'ltr' });
+      var lead = h.leader(svg, 303, 252, 216, 128);
+      el('rect', { x: 254, y: 254, width: 98, height: 52, rx: 10, fill: '#fff', stroke: RED, 'stroke-width': 1.6 }, svg);
+      var tHe = h.text(svg, 303, 276, 'כפיפה', { size: 17, fill: '#8f1a20' });
+      var tEn = h.text(svg, 303, 297, 'Flexion', { size: 15, fill: '#8f1a20', dir: 'ltr' });
       st.a = 0; st.dir = 1; st.ghost = 0;
       // angle a: 0 = forearm hangs down, positive = flexion toward the right/up
       function polar(a, r) { var t = a * Math.PI / 180; return [EX + r * Math.sin(t), EY + r * Math.cos(t)]; }
@@ -1481,7 +1481,7 @@ registry['dna-to-protein'] = {
         var ang = Math.atan2(ty, tx) * 180 / Math.PI + (st.dir > 0 ? 0 : 180);
         head.setAttribute('transform', 'translate(' + p1[0] + ',' + p1[1] + ') rotate(' + ang + ')');
         head.setAttribute('opacity', a < 0.5 ? 0 : 1);
-        var pm = polar(35, R); lead.set(262, 214, pm[0], pm[1]);
+        var pm = polar(35, R); lead.set(303, 252, pm[0], pm[1]);
         var lo = a < 36 ? 0 : 1; lead.l.setAttribute('opacity', lo); lead.d.setAttribute('opacity', lo);
         var flex = st.dir > 0;
         tHe.textContent = flex ? 'כפיפה' : 'פשיטה';
@@ -1514,12 +1514,12 @@ registry['dna-to-protein'] = {
       el('path', { d: 'M ' + (AX - 20) + ' 0 L ' + (AX - 17) + ' ' + AY + ' L ' + (AX + 17) + ' ' + AY + ' L ' + (AX + 20) + ' 0 Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5 }, svg);
       function foot(g, dashed) {
         var f = dashed ? 'none' : SKIN;
-        el('path', { d: 'M ' + (AX - 17) + ' ' + (AY - 6) + ' L ' + (AX - 44) + ' ' + (AY + 84) + ' L ' + (AX + 44) + ' ' + (AY + 84) + ' L ' + (AX + 17) + ' ' + (AY - 6) + ' Z', fill: f, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
-        el('rect', { x: AX - 50, y: AY + 82, width: 100, height: 16, rx: 8, fill: dashed ? 'none' : SOLE, stroke: dashed ? SKIN_S : '#5e3a17', 'stroke-width': 1.5 }, g);
+        el('path', { d: 'M ' + (AX - 17) + ' ' + (AY - 6) + ' L ' + (AX - 46) + ' ' + (AY + 80) + ' Q ' + (AX - 50) + ' ' + (AY + 92) + ' ' + (AX - 38) + ' ' + (AY + 92) + ' L ' + (AX + 38) + ' ' + (AY + 92) + ' Q ' + (AX + 50) + ' ' + (AY + 92) + ' ' + (AX + 46) + ' ' + (AY + 80) + ' L ' + (AX + 17) + ' ' + (AY - 6) + ' Z', fill: f, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
+        el('line', { x1: AX - 42, y1: AY + 92, x2: AX + 42, y2: AY + 92, stroke: dashed ? SKIN_S : SOLE, 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
         [-30, -16, -2, 12].forEach(function (dx, i) {
-          el('circle', { cx: AX + dx, cy: AY + 70, r: 7 - i * 0.4, fill: f, stroke: SKIN_S, 'stroke-width': 1.2 }, g);
+          el('circle', { cx: AX + dx, cy: AY + 76, r: 7 - i * 0.4, fill: f, stroke: SKIN_S, 'stroke-width': 1.2 }, g);
         });
-        el('circle', { cx: AX + 30, cy: AY + 66, r: 11, fill: dashed ? 'none' : '#f6b5a6', stroke: dashed ? SKIN_S : RED, 'stroke-width': dashed ? 1.2 : 2 }, g);
+        el('circle', { cx: AX + 30, cy: AY + 72, r: 11, fill: dashed ? 'none' : '#f6b5a6', stroke: dashed ? SKIN_S : RED, 'stroke-width': dashed ? 1.2 : 2 }, g);
       }
       var ghost = el('g', { opacity: 0, 'stroke-dasharray': '5 4' }, svg);
       foot(ghost, true);
@@ -1528,14 +1528,14 @@ registry['dna-to-protein'] = {
       // pivot
       el('circle', { cx: AX, cy: AY, r: 5, fill: '#fff', stroke: INK, 'stroke-width': 2 }, svg);
       // arc + travelling head
-      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round' }, svg);
-      var head = el('path', { d: 'M -9 -7 L 7 0 L -9 7 Z', fill: RED }, svg);
+      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round' }, svg);
+      var head = el('path', { d: 'M -14 -11 L 11 0 L -14 11 Z', fill: RED }, svg);
       // labels outside the sweep, with leader lines
       var gL = el('g', {}, svg);
-      h.text(gL, 300, 52, 'הבוהן הגדולה', { size: 14.5, fill: '#8f1a20' });
-      var toeL = h.leader(gL, 300, 60, AX + 30, AY + 66);
-      h.text(gL, 62, 52, 'ציר האורך', { size: 14.5 });
-      h.leader(gL, 62, 60, AX - 6, AY + 2);
+      h.text(gL, 300, 120, 'הבוהן הגדולה', { size: 16.5, fill: '#8f1a20' });
+      var toeL = h.leader(gL, 300, 128, AX + 30, AY + 72);
+      h.text(gL, 66, 70, 'ציר האורך', { size: 16.5, fill: '#3b342c' });
+      h.leader(gL, 80, 80, AX - 4, AY + 2);
       // motion chip
       el('rect', { x: 100, y: 268, width: 160, height: 54, rx: 10, fill: '#fff', stroke: RED, 'stroke-width': 1.6 }, svg);
       var tHe = h.text(svg, 180, 291, 'אינברציה', { size: 17, fill: '#8f1a20' });
@@ -1553,9 +1553,9 @@ registry['dna-to-protein'] = {
         head.setAttribute('transform', 'translate(' + p1[0] + ',' + p1[1] + ') rotate(' + ang + ')');
         head.setAttribute('opacity', big ? 0 : 1);
         // leader to the big toe follows the rotation
-        var r = th * Math.PI / 180, bx = 30, by = 66;
+        var r = th * Math.PI / 180, bx = 30, by = 72;
         var tx = AX + bx * Math.cos(r) - by * Math.sin(r), ty = AY + bx * Math.sin(r) + by * Math.cos(r);
-        toeL.set(300, 60, tx, ty);
+        toeL.set(300, 128, tx, ty);
         var inv = st.dir > 0;
         tHe.textContent = inv ? 'אינברציה' : 'איברציה';
         tEn.textContent = inv ? 'Inversion' : 'Eversion';
@@ -1583,10 +1583,10 @@ registry['dna-to-protein'] = {
     build: function (svg, h) {
       var el = h.el, st = h.st;
       var CX = 150, WY = 150;
-      // forearm (fixed)
-      el('path', { d: 'M ' + (CX - 20) + ' 0 L ' + (CX - 13) + ' ' + WY + ' L ' + (CX + 13) + ' ' + WY + ' L ' + (CX + 20) + ' 0 Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5 }, svg);
-      // hand group: scaleX about CX gives the squash while it turns about the long axis
+      // forearm and hand turn together about the long axis: scaleX about CX, with a radius/ulna line that crosses the forearm
       var gH = el('g', {}, svg);
+      el('path', { d: 'M ' + (CX - 30) + ' 0 L ' + (CX - 14) + ' ' + WY + ' L ' + (CX + 14) + ' ' + WY + ' L ' + (CX + 30) + ' 0 Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5 }, gH);
+      var cross = el('path', { d: '', fill: 'none', stroke: SKIN_S, 'stroke-width': 2, 'stroke-linecap': 'round' }, gH);
       var gPalm = el('g', {}, gH), gDor = el('g', {}, gH);
       function hand(g, fill, palm) {
         el('rect', { x: CX - 24, y: WY - 4, width: 48, height: 58, rx: 14, fill: fill, stroke: SKIN_S, 'stroke-width': 1.5 }, g);
@@ -1604,12 +1604,12 @@ registry['dna-to-protein'] = {
       hand(gPalm, SKIN, true); hand(gDor, SKIN_D, false);
       // wrist ring arrow (ellipse around the wrist, travelling head)
       var RX = 62, RY = 20;
-      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round' }, svg);
-      var head = el('path', { d: 'M -9 -7 L 7 0 L -9 7 Z', fill: RED }, svg);
+      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round' }, svg);
+      var head = el('path', { d: 'M -14 -11 L 11 0 L -14 11 Z', fill: RED }, svg);
       // labels outside
       var gL = el('g', {}, svg);
-      var stat = h.text(gL, 280, 70, 'פונה מעלה', { size: 15, fill: '#8f1a20' });
-      var lead = h.leader(gL, 280, 78, CX + 14, WY + 28);
+      var stat = h.text(gL, 282, 70, 'פונה מעלה', { size: 19, fill: '#8f1a20' });
+      var lead = h.leader(gL, 282, 80, CX + 14, WY + 28);
       el('rect', { x: 100, y: 268, width: 160, height: 54, rx: 10, fill: '#fff', stroke: RED, 'stroke-width': 1.6 }, svg);
       var tHe = h.text(svg, 180, 291, 'סופינציה', { size: 17, fill: '#8f1a20' });
       var tEn = h.text(svg, 180, 313, 'Supination', { size: 15, fill: '#8f1a20', dir: 'ltr' });
@@ -1617,8 +1617,9 @@ registry['dna-to-protein'] = {
       function render() {
         var p = st.p;
         var c = Math.cos((1 - p) * Math.PI);          // -1 (dorsum) .. +1 (palm)
-        var sx = Math.max(0.04, Math.abs(c));
+        var sx = Math.max(0.16, Math.abs(c));
         gH.setAttribute('transform', 'translate(' + CX + ' 0) scale(' + sx + ' 1) translate(' + (-CX) + ' 0)');
+        cross.setAttribute('d', 'M ' + (CX - 20 * c) + ' 4 L ' + (CX + 8 * c) + ' ' + (WY - 6));
         gPalm.setAttribute('opacity', c > 0 ? 1 : 0);
         gDor.setAttribute('opacity', c > 0 ? 0 : 1);
         // arrow around the wrist, drawn on the front half of the ellipse
@@ -1661,19 +1662,19 @@ registry['dna-to-protein'] = {
     build: function (svg, h) {
       var el = h.el, st = h.st;
       var AX = 130, AY = 120, R = 128, PHI0 = Math.atan2(50, 100) * 180 / Math.PI, DORSI = -26, PLANT = 34;
-      el('path', { d: 'M ' + (AX - 20) + ' 0 L ' + (AX - 17) + ' ' + AY + ' L ' + (AX + 17) + ' ' + AY + ' L ' + (AX + 20) + ' 0 Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5 }, svg);
+      el('path', { d: 'M ' + (AX - 20) + ' 12 Q ' + AX + ' 0 ' + (AX + 20) + ' 12 L ' + (AX + 17) + ' ' + AY + ' L ' + (AX - 17) + ' ' + AY + ' Z', fill: SKIN, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg);
       function foot(g, dashed) {
         var f = dashed ? 'none' : SKIN;
-        el('path', { d: 'M ' + (AX - 18) + ' ' + (AY - 8) + ' L ' + (AX + 18) + ' ' + (AY - 8) + ' L ' + (AX + 20) + ' ' + (AY + 12) + ' Q ' + (AX + 70) + ' ' + (AY + 26) + ' ' + (AX + 106) + ' ' + (AY + 46) + ' Q ' + (AX + 118) + ' ' + (AY + 62) + ' ' + (AX + 100) + ' ' + (AY + 66) + ' L ' + (AX - 18) + ' ' + (AY + 66) + ' Q ' + (AX - 34) + ' ' + (AY + 40) + ' ' + (AX - 18) + ' ' + (AY - 8) + ' Z', fill: f, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
-        el('line', { x1: AX - 14, y1: AY + 66, x2: AX + 100, y2: AY + 66, stroke: dashed ? SKIN_S : '#8b5a2b', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+        el('path', { d: 'M ' + (AX - 15) + ' ' + (AY - 8) + ' L ' + (AX + 15) + ' ' + (AY - 8) + ' L ' + (AX + 17) + ' ' + (AY + 8) + ' Q ' + (AX + 62) + ' ' + (AY + 18) + ' ' + (AX + 100) + ' ' + (AY + 36) + ' Q ' + (AX + 112) + ' ' + (AY + 48) + ' ' + (AX + 98) + ' ' + (AY + 54) + ' L ' + (AX - 14) + ' ' + (AY + 54) + ' Q ' + (AX - 26) + ' ' + (AY + 30) + ' ' + (AX - 15) + ' ' + (AY - 8) + ' Z', fill: f, stroke: SKIN_S, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
+        el('line', { x1: AX - 12, y1: AY + 54, x2: AX + 96, y2: AY + 54, stroke: dashed ? SKIN_S : '#8b5a2b', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
       }
       var ghost = el('g', { opacity: 0, 'stroke-dasharray': '5 4' }, svg);
       foot(ghost, true);
       var gF = el('g', {}, svg);
       foot(gF, false);
       el('circle', { cx: AX, cy: AY, r: 5, fill: '#fff', stroke: INK, 'stroke-width': 2 }, svg);
-      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round' }, svg);
-      var head = el('path', { d: 'M -9 -7 L 7 0 L -9 7 Z', fill: RED }, svg);
+      var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round' }, svg);
+      var head = el('path', { d: 'M -14 -11 L 11 0 L -14 11 Z', fill: RED }, svg);
       var lead = h.leader(svg, 290, 238, 240, 150);
       el('rect', { x: 200, y: 246, width: 150, height: 54, rx: 10, fill: '#fff', stroke: RED, 'stroke-width': 1.6 }, svg);
       var tHe = h.text(svg, 275, 269, 'כפיפה גבית', { size: 17, fill: '#8f1a20' });
@@ -1725,9 +1726,9 @@ registry['dna-to-protein'] = {
       el('rect', { x: 152, y: 188, width: 26, height: 124, rx: 11 }, gB);
       el('rect', { x: 182, y: 188, width: 26, height: 124, rx: 11 }, gB);
       var C = [
-        { col: '#2563eb', dk: '#1e40af', pts: '155,40 215,10 215,300 155,330', dx: -90, dy: 0, name: 'סגיטלי (Sagittal)', lx: 215, ly: 296 },
-        { col: '#059669', dk: '#047857', pts: '110,20 250,20 250,312 110,312', dx: 90, dy: 0, name: 'קורונלי (Coronal)', lx: 250, ly: 300 },
-        { col: '#d97706', dk: '#92400e', pts: '106,172 254,172 288,146 140,146', dx: 0, dy: -70, name: 'אקסיאלי (Axial)', lx: 254, ly: 172 }
+        { col: '#2563eb', dk: '#1e40af', pts: '150,54 150,326 208,282 208,10', dx: -90, dy: 0, name: 'סגיטלי (Sagittal)', lx: 208, ly: 150 },
+        { col: '#059669', dk: '#047857', pts: '110,20 250,20 250,312 110,312', dx: 90, dy: 0, name: 'קורונלי (Coronal)', lx: 250, ly: 190 },
+        { col: '#d97706', dk: '#92400e', pts: '106,172 254,172 312,128 164,128', dx: 0, dy: -70, name: 'אקסיאלי (Axial)', lx: 283, ly: 150 }
       ];
       var gp = C.map(function (c) {
         var g = el('g', { opacity: 0 }, svg);
@@ -1736,10 +1737,10 @@ registry['dna-to-protein'] = {
       });
       // label chip with leader (outside the figure, bottom)
       var gl = el('g', { opacity: 0 }, svg);
-      var ld = h.leader(gl, 180, 330, 215, 296);
-      var chip = el('rect', { x: 70, y: 332, width: 220, height: 32, rx: 10, fill: '#fff', stroke: INK, 'stroke-width': 1.6 }, gl);
-      var tx = h.text(gl, 180, 354, '', { size: 17 });
-      var lm = h.text(svg, 180, 354, 'מנח אנטומי', { size: 17 });
+      var ld = h.leader(gl, 276, 332, 215, 296);
+      var chip = el('rect', { x: 196, y: 334, width: 156, height: 32, rx: 10, fill: '#fff', stroke: INK, 'stroke-width': 1.6 }, gl);
+      var tx = h.text(gl, 274, 356, '', { size: 16 });
+      var lm = h.text(svg, 180, 356, 'מנח אנטומי', { size: 17 });
       st.pl = [0, 0, 0]; st.base = 1; st.cur = 0;
       st.a0 = 0; st.a1 = 0; st.a2 = 0; st.lab = 0; st.cur = 0;
       function render() {
@@ -1755,16 +1756,16 @@ registry['dna-to-protein'] = {
         gl.setAttribute('opacity', k === 0 ? 0 : st.lab);
         tx.textContent = k === 0 ? '' : c.name;
         chip.setAttribute('stroke', c.dk); tx.setAttribute('fill', c.dk);
-        ld.set(180, 332, c.lx, c.ly);
+        ld.set(276, 334, c.lx, c.ly);
         ld.l.setAttribute('stroke', c.dk); ld.d.setAttribute('fill', c.dk);
       }
       // step 1 anatomical position; steps 2-4 planes slide in one by one
       h.fx('cur', 0, 1, 2.0, 0.01);
       h.fx('a0', 0, 1, 2.0, 1.4); h.fx('lab', 0, 1, 2.6, 0.8);
       h.fx('cur', 1, 2, 5.0, 0.01); h.fx('lab', 1, 0, 5.0, 0.01);
-      h.fx('a1', 0, 1, 5.0, 1.4); h.fx('lab', 0, 1, 5.6, 0.8);
+      h.fx('a0', 1, 0, 5.0, 0.8); h.fx('a1', 0, 1, 5.0, 1.4); h.fx('lab', 0, 1, 5.6, 0.8);
       h.fx('cur', 2, 3, 8.0, 0.01); h.fx('lab', 1, 0, 8.0, 0.01);
-      h.fx('a2', 0, 1, 8.0, 1.4); h.fx('lab', 0, 1, 8.6, 0.8);
+      h.fx('a1', 1, 0, 8.0, 0.8); h.fx('a2', 0, 1, 8.0, 1.4); h.fx('lab', 0, 1, 8.6, 0.8);
       return { E: [2.0, 5.0, 8.0, 11.0], render: render };
     }
   });
@@ -1785,8 +1786,8 @@ registry['dna-to-protein'] = {
     return gB;
   }
   function arcArrow(el, svg) {
-    var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-dasharray': '7 6', 'stroke-linecap': 'round' }, svg);
-    var head = el('path', { d: 'M -9 -7 L 7 0 L -9 7 Z', fill: RED }, svg);
+    var arc = el('path', { d: '', fill: 'none', stroke: RED, 'stroke-width': 4.5, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round' }, svg);
+    var head = el('path', { d: 'M -14 -11 L 11 0 L -14 11 Z', fill: RED }, svg);
     return { arc: arc, head: head };
   }
   global.GSP.define('move-abduction-adduction', 'הרחקה וקירוב', {
