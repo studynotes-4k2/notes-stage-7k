@@ -1354,7 +1354,7 @@ try {
     var THICK = [125, 175, 225], THIN = [100, 150, 200, 250];
     var ZL = 24, ZR = 336, THIN_LEN = 120, SHIFT_MAX = 30, STROKE = 15, HX = 7.5;
     var T0 = 110, T1 = 250;
-    var FS = 14;
+    var FS = 14.5;
 
     function label(x, y, text, parent) {
       var t = el('text', { x: x, y: y, 'text-anchor': 'middle', direction: 'rtl', 'font-size': FS, 'font-weight': 700, fill: C.ink }, parent || svg);
@@ -1425,7 +1425,7 @@ try {
     zleader(30, 24);
     label(330, 18, 'דיסק Z', gLab); zleader(330, 336); zlead[1].dir = -1; zlead[0].dir = 1;
     label(105, 18, 'אקטין (Actin)', gLab); leader(105, 24, 105, 97, gLab);
-    label(205, 18, 'מיוזין (Myosin)', gLab); leader(205, 24, 205, 118, gLab);
+    label(210, 18, 'מיוזין (Myosin)', gLab); leader(210, 24, 210, 118, gLab);
     // bottom row
     label(95, 334, 'טרופונין (troponin)', gLab); leader(74, 320, 74, 252, gLab);
     var caLab = el('g', { opacity: 0 }, svg);
